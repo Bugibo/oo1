@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор формы тела</title>
+</head>
+<body>
+
+<h2>Калькулятор формы тела</h2>
+
+<label>Рост (см):</label>
+<input type="number" id="height"><br><br>
+
+<label>Вес (кг):</label>
+<input type="number" id="weight"><br><br>
+
+<label>Возраст:</label>
+<input type="number" id="age"><br><br>
+
+<label>Пол:</label>
+<select id="gender">
+    <option value="male">Мужчина</option>
+    <option value="female">Женщина</option>
+</select><br><br>
+
+<label>Цель:</label>
+<select id="goal">
+    <option value="lose">Похудеть</option>
+    <option value="maintain">Поддерживать вес</option>
+    <option value="gain_muscle">Набрать мышцы</option>
+    <option value="gain_fat">Набрать жировую массу</option>
+</select><br><br>
+
+<label>Изменение веса (кг):</label>
+<input type="number" id="weightChange"><br><br>
+
+<label>Скорость результата:</label>
+<select id="speed">
+    <option value="slow">Медленно</option>
+    <option value="medium">Умеренно</option>
+    <option value="fast">Быстро</option>
+</select><br><br>
+
+<button onclick="calculate()">Рассчитать</button>
+
+<h3>Результат:</h3>
+<div id="result"></div>
+
+<script>
+function calculate() {
+    const height = parseFloat(document.getElementById("height").value);
+    const weight = parseFloat(document.getElementById("weight").value);
+    const age = parseFloat(document.getElementById("age").value);
+    const gender = document.getElementById("gender").value;
+    const goal = document.getElementById("goal").value;
+    const weightChange = parseFloat(document.getElementById("weightChange").value);
+    const speed = document.getElementById("speed").value;
+
+    // BMI
+    const heightM = height / 100;
+    const bmi = weight / (heightM * heightM);
+
+    // BMR
+    let bmr;
+    if (gender === "male") {
+        bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+    } else {
+        bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+    }
+
+    // TDEE (коэффициент активности условно 1.2 - сидячий образ)
+    const tdee = bmr * 1.2;
+
+    // Определяем калорийность по цели
+    let calories = tdee;
+
+    if (goal === "lose") calories -= 300;
+    if (goal === "gain_muscle") calories += 300;
+    if (goal === "gain_fat") calories += 150;
+
+    // Скорость изменения веса
+    let speedKgPerWeek = 0.5;
+    if (speed === "slow") speedKgPerWeek = 0.25;
+    if (speed === "medium") speedKgPerWeek = 0.5;
+    if (speed === "fast") speedKgPerWeek = 1;
+
+    // Срок достижения цели
+    const weeks = Math.abs(weightChange / speedKgPerWeek);
+    const days = Math.round(weeks * 7);
+
+    document.getElementById("result").innerHTML = `
+        ИМТ: ${bmi.toFixed(2)}<br>
+        BMR: ${Math.round(bmr)} ккал<br>
+        TDEE: ${Math.round(tdee)} ккал<br>
+        Рекомендуемая калорийность: ${Math.round(calories)} ккал/день<br>
+        Примерный срок достижения цели: ${weeks.toFixed(1)} недель (${days} дней)
+    `;
+}
+</script>
+
+</body>
+</html>
